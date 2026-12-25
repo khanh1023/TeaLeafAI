@@ -6,6 +6,7 @@ import { comparisonSummary, comparisonCSV, readComparisonTrials, saveComparisonT
 import { CLASSES, LABELS } from '../classes.js';
 import { downloadFile } from '../history.js';
 import CameraCapture from '../components/CameraCapture.jsx';
+import PredictionExplanation from '../components/PredictionExplanation.jsx';
 
 const names = { mobilenetv2: 'MobileNetV2', resnet50: 'ResNet50', vgg16: 'VGG16' };
 const number = value => value.toLocaleString('vi-VN', { maximumFractionDigits: 2 });
@@ -119,6 +120,7 @@ export default function Comparison() {
         <button className={`btn ${id === 'mobilenetv2' ? 'primary' : 'outline'} full`} disabled={!file || !model || busy} onClick={() => run([id])}><Play size={17}/>Chạy {names[id]}</button>
       </article>;
     })}</div>
+    <PredictionExplanation comparison results={MODEL_IDS.filter(id => results[id] && !results[id].error).map(id => ({ name: names[id], result: results[id] }))}/>
     {notice && <p className="comparison-storage-note" role="status">{notice}</p>}
     <section className="panel comparison-history"><div className="comparison-history-head"><div><h2>Kết quả thử trên thiết bị của bạn</h2><p>{trials.length} ảnh đã lưu · {summary[0].shared_runs} ảnh có đủ kết quả của ba mô hình</p></div><div className="button-group">
       <button className="btn pale" disabled={!trials.length || busy || exporting} onClick={exportWord}><Download size={18}/>{exporting ? 'Đang xuất…' : 'Tải Word'}</button>
