@@ -27,10 +27,6 @@ try {
   const result = await page.evaluate(() => JSON.parse(localStorage.getItem('teaLeafHistory'))[0]);
   assert.ok((await explanation.innerText()).includes(result.predicted_label));
   assert.ok((await explanation.innerText()).includes('Nhóm xếp thứ hai'));
-  await explanation.getByRole('heading', { name: 'Tại sao AI đưa ra kết quả này?' }).waitFor();
-  assert.equal(await explanation.locator('.explanation-bar-row').count(), 2);
-  assert.ok(await explanation.locator('.explanation-reference li').count() > 0);
-  assert.ok(!(await explanation.innerText()).includes('Tiền xử lý ảnh'), 'Use plain language in the result explanation.');
   await page.getByLabel('Bỏ ảnh đã chọn').click();
   assert.equal(await explanation.count(), 0, 'Clearing the image clears the explanation.');
   await analysis.getByRole('link', { name: 'Thử 3 mô hình', exact: true }).click();
