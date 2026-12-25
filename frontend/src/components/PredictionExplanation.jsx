@@ -1,44 +1,45 @@
 import { Link } from 'react-router-dom';
-import { ScanSearch, Image as ImageIcon, BrainCircuit, ChartNoAxesCombined, Info, ArrowRight } from 'lucide-react';
+import { ScanSearch, Info, ArrowRight } from 'lucide-react';
 import { explainPrediction } from '../prediction-explanation.js';
 import { DISEASE_BY_KEY } from '../diseases.js';
 
 const percent = score => (score * 100).toLocaleString('vi-VN', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
+function ScoreBar({ item, selected = false }) {
+  return <div className={`explanation-bar-row ${selected ? 'is-selected' : ''}`}>
+    <div><span>{item.label}</span><strong>{percent(item.score)}%</strong></div>
+    <div className="explanation-bar" aria-hidden="true"><i style={{ width: `${item.score * 100}%` }}/></div>
+  </div>;
+}
+
 export default function PredictionExplanation({ results, comparison = false }) {
   const explained = results.map(({ name, result }) => ({ name, result, scores: explainPrediction(result) })).filter(item => item.scores);
   if (!explained.length) return null;
-  const disease = !comparison && DISEASE_BY_KEY[explained[0].scores.selected.key];
-  const modelNames = explained.map(item => item.name).join(', ');
+  const diseases = [...new Set(explained.map(item => item.scores.selected.key))].map(key => DISEASE_BY_KEY[key]).filter(Boolean);
   return <section className="panel prediction-explanation" data-testid="prediction-explanation" aria-labelledby="prediction-explanation-title">
     <div className="advice-heading">
       {comparison ? <ScanSearch size={25}/> : <span className="step-badge">03</span>}
-      <div><h2 id="prediction-explanation-title">AI dựa vào đâu để đưa ra kết quả?</h2>
-        <p className="explanation-intro">Quy trình xử lý ảnh và căn cứ xếp hạng của {modelNames} trong lần phân tích này.</p>
+      <div><h2 id="prediction-explanation-title">Tại sao AI đưa ra kết quả này?</h2>
+        <p className="explanation-intro">AI đối chiếu đặc điểm hình ảnh của lá chè, như màu sắc, hình dạng và các vết đốm, với những mẫu lá đã được học.</p>
       </div>
     </div>
-    <div className="explanation-process">
-      <article><ImageIcon size={23}/><h3>1. Tiền xử lý ảnh</h3><p>Đọc ảnh, chuyển sang hệ màu RGB và đưa về kích thước 224 × 224 pixel phù hợp với đầu vào mô hình.</p></article>
-      <article><BrainCircuit size={23}/><h3>2. Trích xuất đặc trưng</h3><p>Các lớp tích chập học cách biểu diễn đặc điểm hình ảnh từ dữ liệu huấn luyện, chẳng hạn màu sắc, đường nét và kết cấu bề mặt lá.</p></article>
-      <article><ChartNoAxesCombined size={23}/><h3>3. Phân loại và chọn kết quả</h3><p>Mô hình tính điểm cho 8 nhóm đã học và chọn nhóm có điểm cao nhất. Đây là điểm dự đoán, không phải tỷ lệ đúng đã được kiểm định cho ảnh này.</p></article>
-    </div>
-    <h3 className="explanation-scores-title">Căn cứ từ điểm dự đoán của ảnh này</h3>
+    {diseases.map(disease => <div className="explanation-reference" key={disease.key}>
+      <h3>Dấu hiệu để đối chiếu: {disease.label}</h3>
+      <ul className="disease-list">{disease.signs.map(sign => <li key={sign}>{sign}</li>)}</ul>
+      <Link className="text-link" to={`/thu-vien/${disease.key}`}>Xem thông tin trong thư viện <ArrowRight size={16}/></Link>
+    </div>)}
+    <h3 className="explanation-scores-title">Cách AI đưa ra kết quả</h3>
+    <p className="explanation-intro">AI cho điểm 8 nhóm lá chè và chọn nhóm có điểm cao nhất. Dưới đây là hai nhóm có điểm cao nhất của ảnh này.</p>
     <div className="explanation-results">
-      {explained.map(({ name, result, scores: { selected, runnerUp, margin } }) => <article key={name} className="explanation-score">
+      {explained.map(({ name, result, scores: { selected, runnerUp } }) => <article key={name} className="explanation-score">
         {comparison && <h4>{name}</h4>}
-        <dl>
-          <div><dt>Nhóm được chọn</dt><dd>{selected.label} <strong>{percent(selected.score)}%</strong></dd></div>
-          {runnerUp && <div><dt>Nhóm xếp thứ hai</dt><dd>{runnerUp.label} <strong>{percent(runnerUp.score)}%</strong></dd></div>}
-          {margin !== null && <div><dt>Chênh lệch hai nhóm</dt><dd>{percent(margin)} điểm phần trăm</dd></div>}
-        </dl>
-        <p>{selected.label} được chọn vì có điểm đầu ra cao nhất{runnerUp ? ' trong các nhóm phân loại' : ''}.{result.confidence < 0.7 ? ' Điểm còn thấp; nên chụp lại ảnh rõ hơn hoặc đối chiếu thêm.' : ' Dù điểm cao, mô hình vẫn có thể dự đoán sai.'}</p>
+        <p className="explanation-reason"><strong>{selected.label}</strong> được dự đoán với điểm <strong>{percent(selected.score)}%</strong>{runnerUp ? ', cao nhất trong 8 nhóm đã học.' : '.'}</p>
+        <p className="explanation-bar-label">Nhóm được chọn</p>
+        <ScoreBar item={selected} selected/>
+        {runnerUp && <><p className="explanation-bar-label">Nhóm xếp thứ hai</p><ScoreBar item={runnerUp}/></>}
+        {result.confidence < 0.7 && <p className="explanation-low">Kết quả chưa rõ. Bạn nên chụp lại lá ở nơi sáng hơn hoặc kiểm tra thêm tại vườn.</p>}
       </article>)}
     </div>
-    {disease && <div className="explanation-reference">
-      <h3>Dấu hiệu có thể tự đối chiếu: {disease.label}</h3>
-      <p>{disease.summary}</p>
-      <Link className="text-link" to={`/thu-vien/${disease.key}`}>Xem dấu hiệu trong thư viện <ArrowRight size={16}/></Link>
-    </div>}
-    <p className="notice explanation-note"><Info size={18}/><span>Mô hình hiện chỉ trả về điểm phân loại, chưa chỉ ra vùng ảnh hay vết bệnh quyết định dự đoán. Các dấu hiệu trong thư viện là thông tin tham khảo để người dùng tự kiểm tra, không phải dấu hiệu AI đã xác nhận có trên ảnh.</span></p>
+    <p className="notice explanation-note"><Info size={18}/><span>Những dấu hiệu trên giúp bạn tự kiểm tra lá, không phải dấu hiệu AI đã xác nhận có trong ảnh. Điểm dự đoán cao không có nghĩa là kết quả chắc chắn đúng.</span></p>
   </section>;
 }
