@@ -2,7 +2,7 @@
 
 ## Chạy thử ba mô hình trên website
 
-**[Mở trang Thử 3 mô hình](https://tea-leaf-ai.vercel.app/so-sanh)**: chọn ảnh/camera, chạy MobileNetV2, ResNet50 hoặc VGG16, đối chiếu cùng ảnh và tải Word/CSV từ kết quả đã thử. Có thể gán nhãn thực tế để tính Accuracy trên các ảnh chung; không lấy điểm softmax làm Accuracy. [Hướng dẫn](docs/TRY_THREE_MODELS.md) · [Huấn luyện lại và bằng chứng trên dữ liệu v2](docs/RETRAINING_V2.md).
+**[Mở trang Thử 3 mô hình](https://tea-leaf-ai.vercel.app/chan-doan/so-sanh)**: chọn ảnh/camera, chạy MobileNetV2, ResNet50 hoặc VGG16, đối chiếu cùng ảnh và tải Word/CSV từ kết quả đã thử. Có thể gán nhãn thực tế để tính Accuracy trên các ảnh chung; không lấy điểm softmax làm Accuracy. [Hướng dẫn](docs/TRY_THREE_MODELS.md) · [Huấn luyện lại và bằng chứng trên dữ liệu v2](docs/RETRAINING_V2.md).
 
 Ba mạng là checkpoint thật được huấn luyện mới trên bộ **6.840 ảnh v2**, cùng quy trình chuyển giao backbone đóng băng. Trang Phân tích dùng MobileNetV2 v3 đã được fine-tune và chọn theo validation loss; kết quả của mô hình chính được phân biệt với bảng so sánh ba backbone đóng băng.
 

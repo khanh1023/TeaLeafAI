@@ -6,6 +6,7 @@ import { CLASSES, LABELS } from '../classes';
 import { addHistory, downloadFile } from '../history';
 import CameraCapture from '../components/CameraCapture';
 import DiseaseAdvice from '../components/DiseaseAdvice';
+import PredictionExplanation from '../components/PredictionExplanation';
 
 const remoteApi = ENGINE === 'api';
 
@@ -78,7 +79,6 @@ export default function Diagnosis() {
   const probabilities = result ? [...CLASSES].map((item) => ({ ...item, value: result.probabilities?.[item.key] || 0 })).sort((a, b) => b.value - a.value) : [];
   return <section className="page">
     <div className="page-title"><span className="eyebrow">TỪ MỘT CHIẾC LÁ, HIỂU THÊM VỀ VƯỜN CHÈ</span><h1>Phân tích ảnh lá chè</h1><p>Chọn ảnh có sẵn hoặc chụp bằng camera. AI sẽ đối chiếu với 8 nhóm trong dữ liệu huấn luyện.</p></div>
-    <p className="comparison-entry">Muốn đối chiếu ResNet50 và VGG16? <Link to="/so-sanh">Thử cả ba mô hình trên cùng một ảnh</Link>.</p>
     <div className="diagnosis-layout">
       <div className="panel upload-panel">
         <div className="panel-heading"><span className="step-badge">01</span><h2>Ảnh lá chè của bạn</h2></div>
@@ -94,7 +94,7 @@ export default function Diagnosis() {
         {busy && <p className="progress-message" role="status">{progress}<small>Lần đầu cần tải mô hình. Vui lòng giữ trang mở.</small></p>}
         {error && <p className="error" role="alert"><AlertCircle size={18}/><span>{error}</span></p>}
         <div className="privacy-note"><ShieldCheck size={19}/><p>{remoteApi ? 'Ảnh được gửi đến API đã cấu hình để phân tích.' : 'Ảnh được phân tích ngay trên thiết bị, không tải lên máy chủ.'}<span>Lịch sử chỉ lưu tên ảnh và kết quả trong trình duyệt này.</span></p></div>
-        <Link className="text-link" to="/huong-dan">Cách chụp ảnh để phân tích tốt hơn <ArrowRight size={14}/></Link>
+        <Link className="text-link" to="/thu-vien/huong-dan">Cách chụp ảnh để phân tích tốt hơn <ArrowRight size={14}/></Link>
       </div>
       <div className="panel result-panel" aria-live="polite" aria-busy={busy}>
         <div className="panel-heading"><span className="step-badge">02</span><h2>Kết quả phân tích</h2>{result && <CheckCircle2 className="result-check" size={20}/>}</div>
@@ -108,7 +108,10 @@ export default function Diagnosis() {
         </>}
       </div>
     </div>
-    {result && <DiseaseAdvice diseaseKey={result.predicted_class} confidence={result.confidence}/>}
+    {result && <>
+      <PredictionExplanation results={[{ name: 'MobileNetV2', result }]}/>
+      <DiseaseAdvice diseaseKey={result.predicted_class} confidence={result.confidence}/>
+    </>}
     {cameraOpen && <CameraCapture onCapture={select} onClose={closeCamera} onNativeCamera={() => { closeCamera(); nativeCamera.current?.click(); }}/>}
     <p className="notice"><AlertCircle size={18}/><span>Đây là công cụ hỗ trợ tham khảo, chưa phải kết luận bệnh. Điểm mô hình không phải xác suất bệnh đã được kiểm định. Ảnh không phải lá chè vẫn có thể bị gán vào một trong 8 nhóm; không dùng kết quả này để tự quyết định phun thuốc.</span></p>
   </section>;
